@@ -12,7 +12,6 @@ namespace sonar_processing::core
 // Window half-sizes, in cells. Rows = range samples, cols = beams (polar sonar image).
 // Around each cell under test (CUT): a guard window of (2*guard+1) cells per axis, surrounded
 // by a band of training cells, so the outer window is 2*(guard+training)+1 cells per axis.
-// All fields must be set by the caller; zero values fail validate().
 struct CaCfarConfig
 {
   int guard_cells_range{0};

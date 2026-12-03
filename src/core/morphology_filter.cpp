@@ -35,7 +35,7 @@ void MorphologyFilter::apply(const cv::Mat & mask, cv::Mat & dst)
     throw std::logic_error("MorphologyFilter used before configure()");
   }
 
-  if (config_.kernel_x > 0 && config_.kernel_y > 0) {
+  if (config_.kernel_x > 1 || config_.kernel_y > 1) {
     cv::morphologyEx(mask, dst, cv::MORPH_OPEN, kernel_);
   } else {
     mask.copyTo(dst);

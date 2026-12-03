@@ -22,11 +22,8 @@ struct OsCfarConfig
   int kth_order_statistic{0};      // rank k (1-based) of the sorted training cells, in [1, N]
 };
 
-// 2D ordered-statistic CFAR for mono8 images (fast version, Villar et al. 2019):
-// Perreault-Hebert column histograms plus an incremental k-th order statistic search, so the
-// cost per cell does not grow with the window. Borders are mirrored so every cell sees N
-// training cells.
-
+// Implementation based on paper: "Efficient approach for OS‐CFAR 2D technique using distributive 
+// histograms and breakdown point optimal concept applied to acoustic images images" (Villar et al. 2019)
 class OsCfar
 {
 public:
@@ -45,14 +42,15 @@ private:
   int outer_x_{0}, outer_y_{0};          // outer window half-sizes
   int n_training_{0};                    // N: training cells in a full (interior) window
   double alpha_os_{1.0};                 // threshold factor: detection iff cut > alpha * X_(k)
-  std::array<uint16_t, 256> cut_limit_{};  // detection iff cut >= cut_limit_[X_(k)], 256 = never
-  std::array<uint8_t, 256> threshold_lut_{};  // debug: cut_limit_ - 1, saturated to 255
+  // Lookup table: threshold per k-th order statistic X_(k).
+  // Detection if CUT > threshold_value_[X_(k)].
+  std::array<uint8_t, 256> threshold_value_{};
 
   // Fast OS-CFAR buffers (Villar et al. 2019), reused between frames.
   // P (previous k-th statistic) and L (#training values < P) are locals in detect() so the
   // compiler can keep them in registers; G = N - L is implied and not stored.
   std::array<int32_t, 256> kernel_histogram_{};  // H: training cells only (outer minus guard)
-  std::vector<uint16_t> col_hist_;                // padded_cols x 256 column histograms h
+  std::vector<std::array<uint16_t, 256>> col_hist_;  // one histogram h per padded column
   cv::Mat padded_;                                // input padded by (outer_y_, outer_x_)
 };
 

@@ -10,7 +10,7 @@
 namespace sonar_processing
 {
 
-// cv::Mat sharing the message's buffer (no copy). Writing to the Mat writes to the message.
+// Wrapping mono8 ROS2 image into CV2 Mat
 // Throws if the image is not a well-formed mono8 image.
 inline cv::Mat wrap_mono8(sensor_msgs::msg::Image & image)
 {
